@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+h1, h2, li{
+    font-family: "Noto Serif", serif;
+}
+
+:root {
+    --texts: #735C00;
+    --principal: #fbf9f8;
+}
