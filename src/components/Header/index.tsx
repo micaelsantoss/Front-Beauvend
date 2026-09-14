@@ -10,6 +10,12 @@ export function Header() {
   const { user, logout, isAuthenticated } = useAuth();
   const [search, setSearch] = useState("");
 
+  const rule = (user?.rule as Array<{ name?: string }> | undefined)?.some(
+    (r) => r.name === "RULE_ADRIADMIN"
+  )
+    ? "admin"
+    : "client";
+
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -43,20 +49,22 @@ export function Header() {
               Catálogo
             </li>
 
-            <li
-              className="
-                cursor-pointer text-[#504444]
-                relative
-                after:absolute after:bottom-0 after:left-0
-                after:h-[2px] after:w-full after:bg-[#504444]
-                after:scale-x-0 after:origin-left
-                after:transition-transform after:duration-300
-                hover:after:scale-x-100
-              "
-              onClick={() => {navigate("/postedProducts")}}
-            >
-              Meus anúncios
-            </li>
+            {rule === "admin" && (
+              <li
+                className="
+                  cursor-pointer text-[#504444]
+                  relative
+                  after:absolute after:bottom-0 after:left-0
+                  after:h-[2px] after:w-full after:bg-[#504444]
+                  after:scale-x-0 after:origin-left
+                  after:transition-transform after:duration-300
+                  hover:after:scale-x-100
+                "
+                onClick={() => {navigate("/postedProducts")}}
+              >
+                Meus anúncios
+              </li>
+            )} 
 
             <li
               className="
@@ -140,7 +148,7 @@ export function Header() {
 
             <span
               className="text-[#504444] cursor-pointer text-base border-b border-gray-100 pb-3"
-              onClick={() => {setMenuOpen(false); navigate("/registredProducts")}}
+              onClick={() => {setMenuOpen(false); navigate("/postedProducts")}}
             >
               Meus anúncios
             </span>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 interface User {
+  userId: number;
   email: string
   name: string
   profilePhoto: string;

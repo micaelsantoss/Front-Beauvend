@@ -32,7 +32,6 @@ export function SellerProducts(){
         loadSellerProducts();
     }, []);
 
-console.log(productsList)
     return(
         <div>
             <Header/>

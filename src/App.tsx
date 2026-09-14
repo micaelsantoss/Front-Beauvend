@@ -2,7 +2,6 @@ import { createBrowserRouter } from "react-router-dom";
 import { Home } from "./pages/home";
 import { Login } from "./pages/login";
 import { ProductInfo } from "./pages/productInfo";
-import { Cart } from "./pages/cart";
 import { Favorites } from "./pages/favorites";
 import { PostedProducts } from "./pages/postedProducts";
 import { AuthCallback } from "./pages/auth/Callback";
@@ -11,6 +10,7 @@ import { PrivateRoute } from "./components/PrivateRoute";
 import { EditProduct } from "./pages/editProduct";
 import { SearchResponse } from "./pages/searchResponse";
 import { SellerProducts } from "./pages/sellerProducts";
+import { Dashboard } from "./pages/dashboard";
 
 export const router = createBrowserRouter([
   //Private Routes
@@ -18,25 +18,30 @@ export const router = createBrowserRouter([
     element: <PrivateRoute/>,
     children: [
       {
-        path: "/cart",
-        element: <Cart/>
-      },
-      {
-        path: "/postedProducts",
-        element: <PostedProducts/>
-      },
-      {
         path: "/favorites",
         element: <Favorites/>
       },
       {
-        path: "/registerProduct",
-        element: <RegisterProduct/>
-      },
-      {
-        path: "/editProduct/:productId",
-        element: <EditProduct/>
-      },
+        element: <PrivateRoute adminOnly/>,
+        children: [
+          {
+            path: "/postedProducts",
+            element: <PostedProducts/>
+          },
+          {
+            path: "/registerProduct",
+            element: <RegisterProduct/>
+          },
+          {
+            path: "/dashboard",
+            element: <Dashboard/>
+          },
+          {
+            path: "/editProduct/:productId",
+            element: <EditProduct/>
+          }
+        ]
+      }
     ]
   },
 

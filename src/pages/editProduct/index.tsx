@@ -68,7 +68,7 @@ export function EditProduct() {
     async function loadProductData() {
       try {
         const { data } = await api.get(`/product/edit/${productId}`);
-
+        
         reset({
           name: data.name,
           mark: data.mark,
@@ -77,7 +77,7 @@ export function EditProduct() {
           composition: data.composition ?? "",
           purchaseValue: String(data.purchaseValue),
           saleValue: String(data.saleValue),
-          quantity: String(data.quantity),
+          quantity: String(data.availableQty),
           condition: data.condition,
         });
 

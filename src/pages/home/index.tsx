@@ -14,20 +14,22 @@ export interface productProps{
     description: string;
     composition: string;
     saleValue: number;
-    quantity: number;
+    availableQty: number;
     condition: string;
     imagesData: { imageUrl: string }[];
     createdAt: Date;
     id: number;
     userId: number;
     status: string;
+    averageRating?: number;
+    ratingCount?: number;
 }
 
 export function Home(){
     const [ productsList, setProductsList ] = useState<productProps[]>([]);
     const [ favorites, setFavorites ] = useState<number[]>([]);
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, isAuthenticated } = useAuth();
 
     const [filters, setFilters] = useState({
         categories: [] as string[],
@@ -52,7 +54,7 @@ export function Home(){
     useEffect(() => {
         async function loadProducts(){
             const products = await api.get("/product");
-
+            
             const sortedProducts = products.data.sort((a: productProps, b: productProps) => {
                 return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
             });
@@ -65,25 +67,51 @@ export function Home(){
 
     useEffect(() => {
         async function loadFavorites(){
-            const response = await api.get("/favorites");
+            if (!isAuthenticated) return;
 
-            const data = typeof response.data === "string"
-            ? JSON.parse(response.data)
-            : response.data;
+            try {
+                const response = await api.get("/favorites");
 
-            const ids = data.map((product: productProps) => product.id);
-            setFavorites(ids);
+                const data = typeof response.data === "string"
+                ? JSON.parse(response.data)
+                : response.data;
+
+                const ids = data.map((product: productProps) => product.id);
+                setFavorites(ids);
+            } catch {
+                setFavorites([]);
+            }
         }
 
         loadFavorites();
-    }, []);
+    }, [isAuthenticated]);
 
     async function toggleFavorite(id: number) {
         setFavorites((prev) =>
         prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
         );
 
-        await api.post(`/favorites/${id}`);
+        try {
+            await api.post(`/favorites/${id}`);
+        } catch {
+            setFavorites([]);
+        }
+    }
+
+    async function handleContact(productId: number) {
+        try {
+            const { data } = await api.get(`/product/${productId}/contact`);
+            const phone = data?.telephone;
+
+            if (phone) {
+                const digits = String(phone).replace(/\D/g, "");
+                window.open(`https://wa.me/${digits}`, "_blank");
+            } else {
+                alert("O vendedor ainda não cadastrou um telefone para contato.");
+            }
+        } catch {
+            alert("Não foi possível carregar os dados de contato do vendedor.");
+        }
     }
 
     function applyFilters(newFilters = filters) {
@@ -156,7 +184,16 @@ export function Home(){
                                             </h2>
                                         </div>
 
-                                        <Button>Adicionar às compras</Button>
+                                        {user?.userId !== product.userId && (
+                                            <Button
+                                                onClick={() => handleContact(product.id)}
+                                            >Entrar em contato</Button>
+                                        )}
+
+                                        {user?.userId === product.userId && (
+                                            <Button>Ver meu produto</Button>
+                                        )}
+
                                     </div>
                                 </article>
                             ))}

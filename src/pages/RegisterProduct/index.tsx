@@ -40,15 +40,12 @@ function buildEmptySlots(): ImageSlot[] {
 
 export function RegisterProduct() {
   const [selectedCondition, setSelectedCondition] = useState("");
-  const [images, setImages] = useState<(string | null)[]>([null, null, null, null, null]);
   const [slots, setSlots] = useState<ImageSlot[]>(buildEmptySlots());
   const [custo, setCusto] = useState("");
   const [venda, setVenda] = useState("");
   const [adType, setAdType] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-
-  const [imageFiles, setImageFiles] = useState<(File | null)[]>([null, null, null, null, null]);
 
   const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -111,9 +108,11 @@ export function RegisterProduct() {
       )
     );
 
-    imageFiles.forEach((file) => {
-      if (file) form.append("images", file);
-    })
+    slots.forEach((slot) => {
+      if (slot.type === "new") {
+        form.append("images", slot.file);
+      }
+    });
 
     try {
       const response = await api.post("/product", form, {
@@ -131,14 +130,15 @@ export function RegisterProduct() {
       }
       
       reset();
-      setImages([null, null, null, null, null]);
-      setImageFiles([null, null, null, null, null]);
+      setSlots(buildEmptySlots());
       setSelectedCondition("");
       setCusto("");
       setVenda("");
-    } catch (error) {
-      alert("Erro ao cadastrar produto.");
-      console.error(error);
+    } catch (error: unknown) {
+      const msg = typeof error === "object" && error !== null && "response" in error
+        ? (error as { response?: { data?: string } }).response?.data
+        : undefined;
+      alert(msg || "Erro ao cadastrar produto.");
     } finally {
       setLoading(false)
     }
